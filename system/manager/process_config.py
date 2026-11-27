@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from cereal import car
 from openpilot.common.params import Params
-from openpilot.system.hardware import HARDWARE, PC, TICI
+from openpilot.system.hardware import HARDWARE, PC, TICI, NO_DRIVER_CAM
 from openpilot.system.manager.process import PythonProcess, NativeProcess, DaemonProcess
 
 from openpilot.frogpilot.common import frogpilot_paths
@@ -102,7 +102,7 @@ procs = [
   PythonProcess("timed", "system.timed", always_run, enabled=not PC),
 
   PythonProcess("modeld", "selfdrive.modeld.modeld", only_onroad),
-  PythonProcess("dmonitoringmodeld", "selfdrive.modeld.dmonitoringmodeld", driverview, enabled=(WEBCAM or not PC)),
+  PythonProcess("dmonitoringmodeld", "selfdrive.modeld.dmonitoringmodeld", driverview, enabled=(WEBCAM or not PC) and not NO_DRIVER_CAM),
 
   PythonProcess("sensord", "system.sensord.sensord", only_onroad, enabled=not PC),
   PythonProcess("soundd", "selfdrive.ui.soundd", driverview),

@@ -25,3 +25,7 @@ if [ -z "$AGNOS_VERSION" ]; then
 fi
 
 export STAGING_ROOT="/data/safe_staging"
+
+# This device has no driver-facing camera. Tells camerad to skip it
+# and disables driver monitoring.
+export DISABLE_DRIVER=1

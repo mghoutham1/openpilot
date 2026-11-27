@@ -9,7 +9,7 @@ import cereal.messaging as messaging
 from msgq.visionipc import VisionIpcClient, VisionStreamType
 from openpilot.common.params import Params
 from openpilot.common.realtime import DT_MDL
-from openpilot.system.hardware import PC
+from openpilot.system.hardware import PC, NO_DRIVER_CAM
 from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 from openpilot.system.manager.process_config import managed_processes
 
@@ -80,7 +80,7 @@ def snapshot():
     print("Already taking snapshot")
     return None, None
 
-  front_camera_allowed = params.get_bool("RecordFront")
+  front_camera_allowed = params.get_bool("RecordFront") and not NO_DRIVER_CAM
   params.put_bool("IsTakingSnapshot", True)
   set_offroad_alert("Offroad_IsTakingSnapshot", True)
   time.sleep(2.0)  # Give hardwared time to read the param, or if just started give camerad time to start

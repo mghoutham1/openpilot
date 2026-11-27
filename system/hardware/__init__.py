@@ -9,6 +9,9 @@ TICI = os.path.isfile('/TICI')
 AGNOS = os.path.isfile('/AGNOS')
 PC = not TICI
 
+# Device built without a driver-facing camera (set in launch_env.sh)
+NO_DRIVER_CAM = os.getenv("DISABLE_DRIVER") is not None
+
 
 if TICI:
   HARDWARE = cast(HardwareBase, Tici())

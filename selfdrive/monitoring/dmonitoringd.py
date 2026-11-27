@@ -2,8 +2,9 @@
 import cereal.messaging as messaging
 from opendbc.car import structs
 from openpilot.common.params import Params
-from openpilot.common.realtime import config_realtime_process
+from openpilot.common.realtime import DT_DMON, Ratekeeper, config_realtime_process
 from openpilot.selfdrive.monitoring.helpers import DriverMonitoring
+from openpilot.system.hardware import NO_DRIVER_CAM
 
 # FrogPilot variables
 GearShifter = structs.CarState.GearShifter
@@ -59,8 +60,35 @@ def dmonitoringd_thread():
      DM.wheel_on_right == (DM.wheelpos.prob_offseter.filtered_stat.M > DM.settings._WHEELPOS_THRESHOLD)):
       params.put_bool_nonblocking("IsRhdDetected", DM.wheel_on_right)
 
+
+def dmonitoringd_thread_no_camera():
+  """
+  For devices built without a driver-facing camera. Driver monitoring is disabled:
+  publishes a constant "attentive" driverMonitoringState (no events, full awareness)
+  at 20Hz so selfdrived's process checks pass.
+  """
+  config_realtime_process([0, 1, 2, 3], 5)
+
+  params = Params()
+  pm = messaging.PubMaster(['driverMonitoringState'])
+  sm = messaging.SubMaster(['carState', 'selfdriveState'], frequency=int(1. / DT_DMON))
+  rk = Ratekeeper(1. / DT_DMON, print_delay_threshold=None)
+
+  rhd = params.get_bool("IsRhdDetected")
+  DM = DriverMonitoring(rhd_saved=rhd)
+  DM.wheel_on_right = rhd  # normally learned from the camera; modeld reads isRHD
+
+  while True:
+    sm.update(0)
+    pm.send('driverMonitoringState', DM.get_state_packet(valid=sm.all_checks()))
+    rk.keep_time()
+
+
 def main():
-  dmonitoringd_thread()
+  if NO_DRIVER_CAM:
+    dmonitoringd_thread_no_camera()
+  else:
+    dmonitoringd_thread()
 
 
 if __name__ == '__main__':
